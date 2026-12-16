@@ -19,6 +19,7 @@ export function NavigationProvider({ children }) {
   const [startId, setStartId] = useState('');
   const [destinationId, setDestinationId] = useState('');
   const [inspectedLocation, setInspectedLocation] = useState(null);
+  const [recentLocations, setRecentLocations] = useState([]);
 
   // Pending candidate for GPS / Map tap confirmation on Page 2
   const [pendingStartCandidate, setPendingStartCandidate] = useState(null);
@@ -28,6 +29,7 @@ export function NavigationProvider({ children }) {
   const [route, setRoute] = useState(null);
   const [routeLoading, setRouteLoading] = useState(false);
   const [routeError, setRouteError] = useState('');
+  const [isSwapping, setIsSwapping] = useState(false);
 
   const [userGpsCoords, setUserGpsCoords] = useState(null);
   const [gpsLoading, setGpsLoading] = useState(false);
@@ -77,12 +79,24 @@ export function NavigationProvider({ children }) {
       setRoute(null);
       setRouteError('');
 
+      const selectedLocation =
+        typeof locationOrId === 'object' && locationOrId !== null
+          ? locationOrId
+          : locations.find((location) => location.id === id);
+      if (selectedLocation) {
+        setInspectedLocation(selectedLocation);
+        setRecentLocations((current) => [
+          selectedLocation,
+          ...current.filter((location) => location.id !== selectedLocation.id)
+        ].slice(0, 5));
+      }
+
       // If previous destination matches newly chosen start, clear destination to avoid identical pair
       if (destinationId === id) {
         setDestinationId('');
       }
     },
-    [destinationId]
+    [destinationId, locations]
   );
 
   // Propose a starting candidate on Page 2 from clicking a marker directly on the map
@@ -222,6 +236,28 @@ export function NavigationProvider({ children }) {
     [locations, startId]
   );
 
+  const inspectMarkerLocation = useCallback((location) => {
+    if (!location) return;
+    setInspectedLocation(location);
+    proposeStartFromMarker(location);
+  }, [proposeStartFromMarker]);
+
+  const swapLocations = useCallback(() => {
+    if (!startId && !destinationId) return;
+    setStartId(destinationId);
+    setDestinationId(startId);
+    setRoute(null);
+    setRouteError('');
+    setIsSwapping(true);
+    window.setTimeout(() => setIsSwapping(false), 320);
+  }, [startId, destinationId]);
+
+  const selectStartLocation = confirmStartLocation;
+  const useMyGps = detectCurrentLocationGps;
+  const cancelStartCandidate = useCallback(() => {
+    setPendingStartCandidate(null);
+  }, []);
+
   // Validate and calculate shortest route via existing backend Dijkstra endpoint
   const calculateRoute = useCallback(async () => {
     if (!startId) {
@@ -271,6 +307,7 @@ export function NavigationProvider({ children }) {
         startLocation,
         destinationLocation,
         inspectedLocation,
+        recentLocations,
         pendingStartCandidate,
         tappedMapCoords,
         route,
@@ -278,13 +315,19 @@ export function NavigationProvider({ children }) {
         routeError,
         userGpsCoords,
         gpsLoading,
+        isSwapping,
         gpsStatus,
         gpsError,
         setInspectedLocation,
         confirmStartLocation,
+        cancelStartCandidate,
+        selectStartLocation,
+        useMyGps,
         proposeStartFromMarker,
         proposeStartFromMapTap,
         detectCurrentLocationGps,
+        inspectMarkerLocation,
+        swapLocations,
         selectDestinationLocation,
         calculateRoute
       }}

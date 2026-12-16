@@ -23,10 +23,16 @@ export function NavigationPage() {
     userGpsCoords,
     gpsStatus,
     gpsError,
+    gpsLoading,
     isSwapping,
+    pendingStartCandidate,
+    tappedMapCoords,
+    confirmStartLocation,
+    cancelStartCandidate,
     selectStartLocation,
     selectDestinationLocation,
     inspectMarkerLocation,
+    proposeStartFromMapTap,
     calculateRoute,
     swapLocations,
     useMyGps
@@ -75,6 +81,10 @@ export function NavigationPage() {
               onUseGpsStart={useMyGps}
               gpsStatus={gpsStatus}
               gpsError={gpsError}
+              gpsLoading={gpsLoading}
+              pendingStartCandidate={pendingStartCandidate}
+              onConfirmStartCandidate={confirmStartLocation}
+              onCancelStartCandidate={cancelStartCandidate}
               userGpsCoords={userGpsCoords}
               route={route}
               routeLoading={routeLoading}
@@ -95,10 +105,13 @@ export function NavigationPage() {
               edges={edges}
               startId={startId}
               destinationId={destinationId}
+              candidateId={pendingStartCandidate?.location?.id}
               inspectedId={inspectedLocation?.id}
               route={route}
               userGpsCoords={userGpsCoords}
+              tappedCoords={tappedMapCoords}
               onSelectLocation={inspectMarkerLocation}
+              onMapClick={proposeStartFromMapTap}
             />
           </section>
         </div>

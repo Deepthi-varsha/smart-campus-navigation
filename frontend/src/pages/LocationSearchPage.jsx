@@ -34,7 +34,11 @@ export function LocationSearchPage() {
     selectDestinationLocation,
     useMyGps,
     gpsStatus,
-    gpsError
+    gpsError,
+    gpsLoading,
+    pendingStartCandidate,
+    confirmStartLocation,
+    cancelStartCandidate
   } = useNavigation();
 
   const [query, setQuery] = useState('');
@@ -120,7 +124,7 @@ export function LocationSearchPage() {
                     ? 'Search your starting building or landmark'
                     : 'Search destination building, hostel, library, or canteen'
                 }
-                placeholder="e.g., Main Gate, Central Library, Cotton Bhavan, Ball Canteen..."
+                placeholder="Select your current location"
               />
 
               {target === 'start' && (
@@ -132,12 +136,38 @@ export function LocationSearchPage() {
                       useMyGps();
                     }}
                   >
-                    Use My GPS to Detect Nearest Building
+                    {gpsLoading ? 'Detecting…' : 'Use My Location'}
                   </button>
                   {gpsStatus && (
                     <p className={`hint-text ${gpsError ? 'gps-error-text' : 'gps-status'}`}>
                       {gpsStatus}
                     </p>
+                  )}
+                  {pendingStartCandidate && (
+                    <div className="start-confirm-card search-confirm-card" role="alertdialog" aria-label="Confirm detected starting location">
+                      <div>
+                        <span className="confirm-label">Detected starting location</span>
+                        <strong>{pendingStartCandidate.location.name}</strong>
+                        {pendingStartCandidate.distanceMeters > 0 && (
+                          <span className="confirm-distance">
+                            About {pendingStartCandidate.distanceMeters} m away
+                          </span>
+                        )}
+                      </div>
+                      <div className="confirm-actions">
+                        <button type="button" className="ghost-btn small-btn" onClick={cancelStartCandidate}>Cancel</button>
+                        <button
+                          type="button"
+                          className="primary-btn small-btn"
+                          onClick={() => {
+                            confirmStartLocation(pendingStartCandidate.location);
+                            navigate('/navigate');
+                          }}
+                        >
+                          Confirm
+                        </button>
+                      </div>
+                    </div>
                   )}
                 </div>
               )}

@@ -31,6 +31,10 @@ export function NavigationPanel({
   onUseGpsStart,
   gpsStatus,
   gpsError,
+  gpsLoading,
+  pendingStartCandidate,
+  onConfirmStartCandidate,
+  onCancelStartCandidate,
   userGpsCoords,
   route,
   routeLoading,
@@ -63,7 +67,7 @@ export function NavigationPanel({
             className="link-btn gps-btn"
             onClick={onUseGpsStart}
           >
-            Use My GPS
+            {gpsLoading ? 'Detecting…' : 'Use My Location'}
           </button>
         </div>
 
@@ -83,7 +87,7 @@ export function NavigationPanel({
                 </>
               ) : (
                 <span className="picker-placeholder">
-                  Search starting building or landmark...
+                  Select your current location
                 </span>
               )}
             </span>
@@ -107,6 +111,36 @@ export function NavigationPanel({
           <p className={`hint-text ${gpsError ? 'gps-error-text' : 'gps-status'}`}>
             {gpsStatus}
           </p>
+        )}
+
+        {pendingStartCandidate && (
+          <div className="start-confirm-card" role="alertdialog" aria-label="Confirm detected starting location">
+            <div>
+              <span className="confirm-label">Detected starting location</span>
+              <strong>{pendingStartCandidate.location.name}</strong>
+              {pendingStartCandidate.distanceMeters > 0 && (
+                <span className="confirm-distance">
+                  About {pendingStartCandidate.distanceMeters} m from this location
+                </span>
+              )}
+            </div>
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="ghost-btn small-btn"
+                onClick={onCancelStartCandidate}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="primary-btn small-btn"
+                onClick={() => onConfirmStartCandidate(pendingStartCandidate.location)}
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
         )}
       </section>
 
